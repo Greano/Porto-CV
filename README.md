@@ -1,10 +1,41 @@
-# Portfolio website v2
+# Dipo Muhammad Pratomo · Portfolio
 
-1. Open `index.html` in your browser to preview.
-2. Edit the values in `content.js` for your name, description, projects and links.
-3. Edit the achievements, startup, committee, and speaker placeholders directly in `index.html`.
-4. Put `professional-cv.pdf` and `academic-cv.pdf` in `assets/` to activate CV links. Do not publish private contact details you do not want public.
-5. To publish: create a public GitHub repository, upload `index.html`, `content.js`, and the `assets` directory. In repository Settings > Pages, select Deploy from a branch > main > /(root). The public URL will appear after GitHub finishes publishing.
-6. Verify all claims, especially award levels and event names, before publishing.
+This Next.js portfolio showcases gameplay programming and audio design. Its interface uses the shared shadcn/ui package, the existing Bento grid, Lucide icons, and the GSAP SplitText component.
 
-The website is a demo and includes placeholders, not fabricated accomplishments. It requires no build system.
+## Run locally
+
+Use Node.js 24 to match GitHub Actions. From the repository root, run:
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the local address printed by Next.js. Development serves the site at `/`.
+
+## Build and deploy
+
+`npm run build` runs Turborepo and writes the static site to `apps/web/out`. The production build uses `/Porto-CV/` as its base path. To preview that exact output with Python 3, mount the export at the same path:
+
+```sh
+porto_preview_dir="$(mktemp -d)"
+ln -s "$PWD/apps/web/out" "$porto_preview_dir/Porto-CV"
+python3 -m http.server 4173 --bind 127.0.0.1 --directory "$porto_preview_dir"
+```
+
+Open `http://127.0.0.1:4173/Porto-CV/`. The export runs on a static file server.
+
+In the GitHub repository, select **Settings → Pages → Build and deployment → Source → GitHub Actions**. The workflow in `.github/workflows/deploy.yml` installs from `package-lock.json`, builds the monorepo, and deploys `apps/web/out` on pushes to `main`. It can also be started from the **Actions** tab on `main`. The default project URL is `https://greano.github.io/Porto-CV/`.
+
+In GitHub Desktop, select the `Porto-CV` repository and the `main` branch. Review the Changes tab, commit the deployment changes to `main`, then select **Push origin**. Check the **Actions** tab on GitHub for the deployment result.
+
+## Update the portfolio
+
+- Edit `apps/web/lib/portfolio.ts` to update your profile, project details, credentials, awards, experience, and links. Bracketed project titles stay hidden. Each category shows its labeled demo until it has a named project.
+- Add project images, audio files, and CV PDFs to `apps/web/public/assets/`. Reference them as `assets/filename` in the portfolio data. Use `gallery` with image descriptions and captions, or `audioTracks` with `sfx` and `bgm` groups.
+- Set `professionalCv` or `academicCv` to activate a download. Replace the generic GitHub and itch.io URLs with your profile links to show them on the site.
+- The original website and editable content workbook are in `legacy/`. Open `legacy/index.html` to view the previous design. The workbook remains outside the Next.js public directory.
+
+## Add UI components
+
+The shadcn configuration in `apps/web/components.json` includes the Aceternity UI, Magic UI, and React Bits registries. Shared components live in `packages/ui`. Components that use browser APIs should run in client components and access those APIs after mount. When adding a component with a public media URL, pass that URL through `assetPath()` so it works at the Pages subpath. Statically imported assets and generated CSS, JavaScript, and fonts use Next.js's build paths.

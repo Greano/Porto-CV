@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Dipo Muhammad Pratomo’s portfolio in gameplay programming and audio design.">
+    <title>Dipo Muhammad Pratomo | Portfolio</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap nav">
+        <a class="logo" href="#home" id="brand">Dipo Muhammad Pratomo</a>
+        <nav aria-label="Main navigation">
+          <a href="#projects">Work</a>
+          <a href="#contact">Contact</a>
+          <a href="#about">About &amp; CV</a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <section class="hero" id="home" aria-labelledby="name">
+        <div class="wrap hero-layout">
+          <div class="hero-copy">
+            <p class="eyebrow">Gameplay Programmer &amp; Audio Designer</p>
+            <h1 id="name">Dipo Muhammad Pratomo</h1>
+            <p class="lead" id="bio">I’m an Applied Multimedia graduate focused on gameplay systems and interactive audio.</p>
+            <div class="actions">
+              <a class="btn primary" href="#projects">Explore work</a>
+              <a class="btn" href="#about">About &amp; CV</a>
+            </div>
+          </div>
+          <figure class="hero-art">
+            <img src="assets/showcase-concept.jpg" alt="A figure faces a blue-lit circular opening in a concrete hall" width="1500" height="1000" fetchpriority="high">
+            <figcaption>Concept art for the design preview</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="work section" id="projects" aria-labelledby="work-title">
+        <div class="wrap">
+          <div class="section-heading">
+            <h2 id="work-title">Selected work</h2>
+            <div class="filters" role="group" aria-label="Filter projects">
+              <button class="filter" type="button" aria-pressed="true" data-filter="all">All work</button>
+              <button class="filter" type="button" aria-pressed="false" data-filter="game">Game Programming</button>
+              <button class="filter" type="button" aria-pressed="false" data-filter="audio">Sound Design</button>
+            </div>
+          </div>
+          <p class="sr-only" id="project-status" aria-live="polite"></p>
+          <div class="project-list" id="project-grid"></div>
+          <noscript><p>Enable JavaScript to browse the projects.</p></noscript>
+        </div>
+      </section>
+
+      <section class="section awards" id="achievements" aria-labelledby="achievements-title">
+        <div class="wrap">
+          <h2 id="achievements-title">Awards &amp; competitions</h2>
+          <p class="draft-note">Draft entries</p>
+          <div class="two">
+            <div class="panel">
+              <div class="meta">COMPETITION OUTCOME</div>
+              <h3>[Game competition / award]</h3>
+              <p>[Finalist / winner / nominee, exact year and organizer]</p>
+              <p>Associated project: [Game title]. Individual role: [Role].</p>
+              <p class="link">Evidence: [Add verified URL]</p>
+            </div>
+            <div class="panel">
+              <div class="meta">OTHER COMPETITION</div>
+              <h3>[Non-game competition]</h3>
+              <p>[Competition category, organizer, year, team or individual participation]</p>
+              <p>Outcome: [State confirmed result only].</p>
+              <p class="link">Evidence: [Add URL if available]</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section experience" id="experience" aria-labelledby="experience-title">
+        <div class="wrap">
+          <h2 id="experience-title">Experience &amp; activities</h2>
+          <p class="draft-note">Draft entries</p>
+          <div class="two">
+            <div class="panel">
+              <div class="meta">TEAM PROGRAM · 6 MONTHS</div>
+              <h3>Startup Workshop / Development Program</h3>
+              <p>[Program name] · [Organizer] · [Year]</p>
+              <ul>
+                <li>Team-based participation in a six-month startup program.</li>
+                <li>Team project: [Startup idea or product].</li>
+                <li>My actual contribution: [Your individual tasks and deliverables].</li>
+                <li>Evidence: [Photo / pitch deck / program record / team project].</li>
+              </ul>
+            </div>
+            <div class="panel">
+              <div class="meta">CAMPUS LEADERSHIP</div>
+              <h3>Vice Division Coordinator</h3>
+              <p>Student Orientation Committee · [Campus] · [Year]</p>
+              <ul>
+                <li>Division: [Division name].</li>
+                <li>Responsibilities: [What you actually coordinated].</li>
+                <li>Outcome and documentation: [Add details].</li>
+              </ul>
+            </div>
+            <div class="panel">
+              <div class="meta">PUBLIC SPEAKING</div>
+              <h3>Speaker / Workshop Contributor</h3>
+              <p>[Event title] · [Organizer] · [Year]</p>
+              <ul>
+                <li>Topic: [Your talk topic].</li>
+                <li>Audience and format: [If known].</li>
+                <li>Documentation: [Poster / photo / event link].</li>
+              </ul>
+            </div>
+            <div class="panel">
+              <div class="meta">ADDITIONAL ACTIVITIES</div>
+              <h3>Committee & Volunteer Experience</h3>
+              <p>Optional entries for relevant membership or supporting roles.</p>
+              <p>Only highlight activities that demonstrate a useful contribution.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section contact" id="contact">
+        <div class="wrap contact-layout">
+          <div>
+            <h2>Get in touch</h2>
+            <p>For game programming, audio collaborations, and research.</p>
+          </div>
+          <div class="actions">
+            <a class="btn primary" id="email" href="mailto:dipopratomo61@gmail.com">Send email</a>
+            <a class="btn" id="github" target="_blank" rel="noopener" hidden>GitHub</a>
+            <a class="btn" id="itch" target="_blank" rel="noopener" hidden>itch.io</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="section profile" id="about">
+        <div class="wrap">
+          <h2>About &amp; CV</h2>
+          <div class="two">
+            <div class="panel">
+              <h3>About me</h3>
+              <p id="about-text">I’m an Applied Multimedia graduate interested in gameplay programming, sound design, and how audio responds to player actions.</p>
+              <h3>Skills & tools</h3>
+              <div class="chips">
+                <span class="chip">Unity</span>
+                <span class="chip">C#</span>
+                <span class="chip">Game systems</span>
+                <span class="chip">Audio design</span>
+                <span class="chip">Git</span>
+              </div>
+            </div>
+            <div class="panel">
+              <h3>Education & credentials</h3>
+              <div class="timeline">
+                <div class="entry">
+                  <h3>Applied Multimedia (D4)</h3>
+                  <p>[University] · [Graduation year]</p>
+                </div>
+                <div class="entry">
+                  <h3>Unity Associate Programmer</h3>
+                  <p>[Certification date / Credential URL]</p>
+                </div>
+                <div class="entry">
+                  <h3>Future postgraduate study</h3>
+                  <p>Include only after admission or enrollment is confirmed.</p>
+                </div>
+              </div>
+              <h3>CV files</h3>
+              <p id="cv-status">CV downloads will be available once the PDFs are added.</p>
+              <div class="cvlinks">
+                <a class="btn" id="professional-cv" download hidden>Professional CV</a>
+                <a class="btn" id="academic-cv" download hidden>Academic CV</a>
+              </div>
+            </div>
+          </div>
+          <!--
+          <div class="profile-extras">
+            <details class="profile-details" id="research">
+              <summary>Research &amp; experiments</summary>
+              <div class="panel">
+                <div class="meta">FUTURE RESEARCH AREA</div>
+                <h3>Game systems, algorithms & interactive audio</h3>
+                <p>Areas of interest include algorithm benchmarking, NPC behavior, procedural systems, and responsive audio.</p>
+              </div>
+            </details>
+          </div>
+          -->
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="wrap footer-layout">
+        <span id="copyright">© Dipo Muhammad Pratomo</span>
+        <a href="#home">Back to top</a>
+      </div>
+    </footer>
+    <script src="content.js"></script>
+    <script src="assets/vendor/motion-12.23.24.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
