@@ -18,6 +18,8 @@ export type Project = {
 }
 
 type ProfileEntry = { title: string; description?: string; url?: string }
+type Publication = ProfileEntry & { venue?: string; year?: number }
+type Talk = ProfileEntry & { event?: string; year?: number; role?: string }
 
 type Portfolio = {
   name: string
@@ -35,6 +37,8 @@ type Portfolio = {
   education: ProfileEntry[]
   awards: ProfileEntry[]
   activities: ProfileEntry[]
+  publications: Publication[]
+  talks: Talk[]
   projects: Project[]
   examples: Project[]
 }
@@ -191,7 +195,14 @@ export const portfolio: Portfolio = {
     }
   ],
   "awards": [],
-  "activities": []
+  "activities": [],
+  "publications": [],
+  "talks": [
+    {
+      "title": "Public speaking",
+      "role": "Speaker"
+    }
+  ]
 }
 
 export function assetPath(path: string) {

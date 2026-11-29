@@ -1,5 +1,5 @@
 import Image from "next/image"
-import { AudioLines, Code2, GraduationCap, Mail } from "lucide-react"
+import { AudioLines, Code2, FileText, GraduationCap, Mail, Mic2 } from "lucide-react"
 import { buttonVariants } from "@workspace/ui/components/button"
 import { BentoGrid } from "@workspace/ui/components/ui/bento-grid"
 
@@ -11,7 +11,7 @@ import { assetPath, portfolio } from "@/lib/portfolio"
 const {
   name, email, github, itch, heroBio, featuredImage, featuredImageAlt,
   featuredImageCaption, about, skills, education, awards, activities,
-  professionalCv, academicCv, projects, examples,
+  professionalCv, academicCv, projects, examples, publications, talks,
 } = portfolio
 
 const officialProjects = projects.filter(({ title }) => title.trim() && !title.trim().startsWith("["))
@@ -32,6 +32,19 @@ const socials = [
   { title: "itch.io", url: itch, placeholder: "https://itch.io" },
 ].filter(({ url, placeholder }) => url && url !== placeholder)
 
+const researchAndTalks = [
+  ...publications.map((entry) => ({
+    ...entry, kind: "publication", Icon: FileText, details: [entry.venue, entry.year],
+  })),
+  ...talks.map((entry) => ({
+    ...entry, kind: "talk", Icon: Mic2, details: [entry.role, entry.event, entry.year],
+  })),
+]
+
+const researchTitle = publications.length
+  ? (talks.length ? "Research & talks" : "Publications")
+  : "Talks"
+
 export default function Page() {
   return (
     <>
@@ -44,6 +57,7 @@ export default function Page() {
           </a>
           <nav aria-label="Main navigation">
             <a href="#projects">Work</a>
+            {researchAndTalks.length > 0 && <a href="#research">{researchTitle}</a>}
             <a href="#about">About &amp; CV</a>
             <a className="nav-contact" href="#contact">Contact</a>
           </nav>
@@ -94,6 +108,30 @@ export default function Page() {
         </section>
 
         <WorkShowcase work={work} />
+
+        {researchAndTalks.length > 0 && (
+          <section className="research-section" id="research" aria-labelledby="research-title">
+            <div className="shell section-space research-layout">
+              <h2 id="research-title">{researchTitle}</h2>
+              <ul className="research-list">
+                {researchAndTalks.map(({ title, kind, Icon, details, description, url }) => {
+                  const metadata = details.filter(Boolean).join(" · ")
+
+                  return (
+                    <li key={`${kind}:${title}:${metadata}`} className="research-entry">
+                      <span className="research-icon"><Icon aria-hidden="true" /></span>
+                      <div>
+                        <h3>{url ? <a className="text-link" href={assetPath(url)}>{title}</a> : title}</h3>
+                        {metadata && <p className="research-meta">{metadata}</p>}
+                        {description && <p>{description}</p>}
+                      </div>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+          </section>
+        )}
 
         <section className="shell profile section-space" id="about" aria-labelledby="about-title">
           <h2 id="about-title">About &amp; CV</h2>

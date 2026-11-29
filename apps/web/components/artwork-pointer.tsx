@@ -2,10 +2,10 @@
 
 import type { PointerEvent, ReactNode } from "react"
 
-const finePointer = "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)"
+import { animatedPointer } from "@/components/pointer-trail"
 
 function followPointer(event: PointerEvent<HTMLDivElement>) {
-  if (event.pointerType !== "mouse" || !window.matchMedia(finePointer).matches) return
+  if (event.pointerType !== "mouse" || !window.matchMedia(animatedPointer).matches) return
 
   const artwork = event.currentTarget
   const rect = artwork.getBoundingClientRect()
