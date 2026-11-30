@@ -13,20 +13,13 @@ import { LanguageToggle } from "@/components/language-toggle"
 import { WorkShowcase } from "@/components/work-showcase"
 import { cvDownload, formatAcademicPeriod, formatCertificationDates } from "@/lib/cv"
 import { useTranslations, useSectionTitles } from "@/lib/use-translations"
-import { assetPath, portfolio, publishedProjects } from "@/lib/portfolio"
+import { assetPath, portfolio, selectedWork } from "@/lib/portfolio"
 
 const {
   name, email, github, itch, featuredImage, featuredImageAlt,
   featuredImageCaption, about, skills, education, certifications, academicExperience, awards, activities,
-  examples, publications, talks,
+  publications, talks,
 } = portfolio
-
-const work = [
-  ...publishedProjects.map((project) => ({ project, example: false })),
-  ...examples
-    .filter(({ kind }) => !publishedProjects.some((project) => project.kind === kind))
-    .map((project) => ({ project, example: true })),
-]
 
 const socials = [
   { title: "GitHub", url: github, placeholder: "https://github.com" },
@@ -42,7 +35,7 @@ const researchAndTalks = [
   })),
 ]
 
-export default function PageClient() {
+export default function PageClient({ waveforms }: { waveforms: Record<string, number[]> }) {
   const main = useRef<HTMLElement>(null)
   const { t, language } = useTranslations()
   const titles = useSectionTitles(publications.length, talks.length)
@@ -143,7 +136,7 @@ export default function PageClient() {
           </div>
         </section>
 
-        <WorkShowcase work={work} />
+        <WorkShowcase work={selectedWork} waveforms={waveforms} />
 
         {researchAndTalks.length > 0 && (
           <section className="research-section cinematic-section" id="research" aria-labelledby="research-title">

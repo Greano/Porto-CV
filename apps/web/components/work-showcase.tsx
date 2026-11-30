@@ -6,6 +6,7 @@ import { Button } from "@workspace/ui/components/button"
 
 import { Gallery } from "@/components/gallery"
 import { FeaturedAudio } from "@/components/featured-audio"
+import { AudioWaveform } from "@/components/audio-waveform"
 import { assetPath, type Project, type ProjectKind } from "@/lib/portfolio"
 import { useTranslations } from "@/lib/use-translations"
 
@@ -23,7 +24,7 @@ const filters = [
   { value: "audio", label: "audio" },
 ] as const
 
-export function WorkShowcase({ work }: { work: WorkItem[] }) {
+export function WorkShowcase({ work, waveforms }: { work: WorkItem[]; waveforms: Record<string, number[]> }) {
   const [filter, setFilter] = useState<Filter>("all")
   const { t } = useTranslations()
 
@@ -85,6 +86,7 @@ export function WorkShowcase({ work }: { work: WorkItem[] }) {
                     example={example}
                     hidden={hidden}
                     chapterLabel={label}
+                    waveforms={waveforms}
                   />
                 ))}
               </section>
@@ -101,7 +103,8 @@ function WorkProject({
   example,
   hidden,
   chapterLabel,
-}: WorkItem & { hidden: boolean; chapterLabel: string }) {
+  waveforms,
+}: WorkItem & { hidden: boolean; chapterLabel: string; waveforms: Record<string, number[]> }) {
   const root = useRef<HTMLElement>(null)
   const [expanded, setExpanded] = useState(false)
   const detailsId = useId()
@@ -115,7 +118,12 @@ function WorkProject({
     .flatMap(({ type, Icon }) =>
       (project.audioTracks?.[type] ?? [])
         .filter(({ src }) => src)
-        .map((track) => ({ ...track, type, Icon })),
+        .map((track) => ({
+          ...track,
+          type,
+          Icon,
+          waveform: track.waveform?.length ? track.waveform : waveforms[track.src],
+        })),
     )
   const gallery = project.gallery ?? []
   const fallbackAudio = tracks.length === 0 ? project.audio : undefined
@@ -170,25 +178,21 @@ function WorkProject({
                       {track.type.toUpperCase()}
                     </span>
                   </div>
-                  <audio
-                    controls
-                    preload="none"
+                  <TrackAudio
                     src={assetPath(track.src)}
-                    aria-label={`${track.title || project.title} (${track.type.toUpperCase()})`}
-                    className="audio-player"
+                    label={`${track.title || project.title} (${track.type.toUpperCase()})`}
+                    waveform={track.waveform}
                   />
                 </div>
               ))}
               {fallbackAudio && (!previewGallery ? (
-                <FeaturedAudio key={fallbackAudio} src={assetPath(fallbackAudio)} title={project.title} />
+                <FeaturedAudio key={fallbackAudio} src={assetPath(fallbackAudio)} title={project.title} waveform={waveforms[fallbackAudio]} />
               ) : (
                 <div className="audio-item">
-                  <audio
-                    controls
-                    preload="none"
+                  <TrackAudio
                     src={assetPath(fallbackAudio)}
-                    aria-label={`${project.title} audio`}
-                    className="audio-player"
+                    label={`${project.title} audio`}
+                    waveform={waveforms[fallbackAudio]}
                   />
                 </div>
               ))}
@@ -250,5 +254,25 @@ function WorkProject({
         </div>
       </div>
     </article>
+  )
+}
+
+function TrackAudio({ src, label, waveform }: { src: string; label: string; waveform?: number[] }) {
+  const [progress, setProgress] = useState(0)
+
+  return (
+    <>
+      <AudioWaveform waveform={waveform} progress={progress} />
+      <audio
+        controls
+        preload="none"
+        src={src}
+        aria-label={label}
+        className="audio-player"
+        onTimeUpdate={({ currentTarget: { currentTime, duration } }) => {
+          setProgress(Number.isFinite(duration) && duration > 0 ? currentTime / duration : 0)
+        }}
+      />
+    </>
   )
 }

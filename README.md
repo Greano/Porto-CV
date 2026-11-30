@@ -34,6 +34,7 @@ In GitHub Desktop, select the `Porto-CV` repository and the `main` branch. Revie
 - Edit `apps/web/lib/portfolio.ts` to update your profile, project details, credentials, awards, experience, and links. Bracketed project titles stay hidden. Each category shows its labeled demo until it has a named project.
 - The online CV at `/cv/` and its English and Indonesian PDF downloads use the same portfolio data. Each production build regenerates both PDFs.
 - Add project images, audio files, or certificates to `apps/web/public/assets/` and reference them as `assets/filename`. Use `gallery` for captioned project images, `audioTracks` for SFX or music samples, and the optional `certificate` field under `certifications` or `academicExperience` roles for certificate links.
+- For local WAV and MP3 tracks, set `src` and optionally `title`. The site generates the waveform from the file during the build.
 - Replace the generic GitHub and itch.io URLs with your profile links to show them on the site.
 - Edit `talks` with the talk title, event, year, role, and a link to the slides or recording when available. Add the poster and any event photos to the talk's `gallery` using `src`, `alt`, and optional `caption` fields. Add papers to `publications` with their title, venue, year, and a public URL or PDF path. The section title follows the entries that are available.
 - The original website and editable content workbook are in `legacy/`. Open `legacy/index.html` to view the previous design. The workbook remains outside the Next.js public directory.

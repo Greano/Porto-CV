@@ -1,13 +1,18 @@
 "use client"
 
-import { useRef, useState } from "react"
-import { AudioLines, Pause, Play, Volume2, VolumeX } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
+import { Pause, Play, Volume2, VolumeX } from "lucide-react"
 
+import { AudioWaveform } from "@/components/audio-waveform"
 import { useTranslations } from "@/lib/use-translations"
 
 function formatTime(seconds: number) {
   const whole = Math.floor(seconds)
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`
+}
+
+function readDuration(element: HTMLAudioElement) {
+  return Number.isFinite(element.duration) ? element.duration : 0
 }
 
 export function FeaturedAudio({ src, title, type, waveform }: {
@@ -24,6 +29,10 @@ export function FeaturedAudio({ src, title, type, waveform }: {
   const [error, setError] = useState(false)
   const { t } = useTranslations()
   const progress = duration ? time / duration : 0
+
+  useEffect(() => {
+    if (audio.current) setDuration(readDuration(audio.current))
+  }, [src])
 
   function togglePlayback() {
     const element = audio.current
@@ -43,7 +52,7 @@ export function FeaturedAudio({ src, title, type, waveform }: {
         ref={audio}
         src={src}
         preload="metadata"
-        onDurationChange={({ currentTarget }) => setDuration(Number.isFinite(currentTarget.duration) ? currentTarget.duration : 0)}
+        onDurationChange={({ currentTarget }) => setDuration(readDuration(currentTarget))}
         onTimeUpdate={({ currentTarget }) => setTime(currentTarget.currentTime)}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
@@ -51,11 +60,7 @@ export function FeaturedAudio({ src, title, type, waveform }: {
         onVolumeChange={({ currentTarget }) => setMuted(currentTarget.muted)}
         onError={() => { setError(true); setPlaying(false) }}
       />
-      <div className="audio-waveform" aria-hidden="true">
-        {waveform?.length ? waveform.map((level, index) => (
-          <span key={index} style={{ height: `${level}%` }} data-played={index < progress * waveform.length} />
-        )) : <AudioLines />}
-      </div>
+      <AudioWaveform waveform={waveform} progress={progress} />
       <div className="featured-audio-console">
         <button
           className="audio-play"

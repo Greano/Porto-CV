@@ -183,16 +183,8 @@ export const portfolio: Portfolio = {
         ],
         "bgm": [
           {
-            "title": "Flooded hall ambience",
-            "src": "assets/submerged-hall-demo.wav",
-            "waveform": [
-              4, 10, 17, 23, 30, 37, 44, 50, 58, 60, 73, 73, 83, 91, 97, 94,
-              92, 94, 92, 92, 94, 91, 91, 90, 96, 90, 95, 90, 100, 97, 100, 95,
-              98, 97, 95, 89, 93, 91, 97, 88, 92, 90, 91, 86, 92, 91, 93, 97,
-              92, 96, 96, 95, 93, 97, 95, 98, 95, 99, 93, 98, 96, 100, 96, 95,
-              92, 91, 88, 95, 93, 92, 87, 83, 80, 75, 65, 65, 56, 53, 46, 45,
-              39, 35, 28, 24, 18, 14, 8, 4
-            ]
+            "title": "Boss Sunda",
+            "src": "assets/Boss Sunda.mp3"
           }
         ]
       },
@@ -282,6 +274,12 @@ export const portfolio: Portfolio = {
 }
 
 export const publishedProjects = portfolio.projects.filter(({ title }) => title.trim() && !title.trim().startsWith("["))
+export const selectedWork = [
+  ...publishedProjects.map((project) => ({ project, example: false })),
+  ...portfolio.examples
+    .filter(({ kind }) => !publishedProjects.some((project) => project.kind === kind))
+    .map((project) => ({ project, example: true })),
+]
 
 export function assetPath(path: string) {
   if (!path || /^(?:[a-z][a-z\d+.-]*:|\/\/|#|\?)/i.test(path)) return path
