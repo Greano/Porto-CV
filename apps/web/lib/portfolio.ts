@@ -19,7 +19,7 @@ export type Project = {
 
 type ProfileEntry = { title: string; description?: string; url?: string }
 type Publication = ProfileEntry & { venue?: string; year?: number }
-type Talk = ProfileEntry & { event?: string; year?: number; role?: string }
+type Talk = ProfileEntry & { event?: string; year?: number; role?: string; example?: boolean; gallery?: GalleryImage[] }
 
 type Portfolio = {
   name: string
@@ -187,11 +187,14 @@ export const portfolio: Portfolio = {
     "C#",
     "Game systems",
     "Audio design",
+    "FMOD",
+    "Game Audio Composer",
+    "Game SFX Composer",
     "Git"
   ],
   "education": [
     {
-      "title": "Applied Multimedia (D4)"
+      "title": "Digital Creative Multimedia (D4)"
     }
   ],
   "awards": [],
@@ -199,10 +202,28 @@ export const portfolio: Portfolio = {
   "publications": [],
   "talks": [
     {
-      "title": "Public speaking",
-      "role": "Speaker"
-    }
-  ]
+      title: "ECH Tour",
+      role: "Speaker",
+      description: "Featured as a game programmer from Hoop Studio.",
+      gallery: [
+        {
+          src: "assets/Talks/ECH Tour.webp",
+          alt: "ECH Tour poster featuring Dipo Muhammad P. as a speaker and game programmer from Hoop Studio.",
+        },
+      ],
+    },
+    {
+      title: "Golden Learning Group",
+      role: "Special guest",
+      description: "Featured as CTO of Hoop Studio.",
+      gallery: [
+        {
+          src: "assets/Talks/GLG.jpg",
+          alt: "Golden Learning Group poster featuring Dipo Muhammad Pratomo as a special guest and CTO of Hoop Studio.",
+        },
+      ],
+    },
+  ],
 }
 
 export function assetPath(path: string) {

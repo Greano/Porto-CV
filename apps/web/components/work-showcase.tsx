@@ -1,23 +1,31 @@
 "use client"
 
-import Image from "next/image"
-import { useEffect, useRef, useState } from "react"
-import { AudioLines, ChevronDown, ChevronLeft, ChevronRight, Gamepad2, Pause, Play } from "lucide-react"
+import { useEffect, useId, useRef, useState } from "react"
+import { ChevronDown, Music2, Volume2 } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 
-import { assetPath, type GalleryImage, type Project, type ProjectKind } from "@/lib/portfolio"
+import { Gallery } from "@/components/gallery"
+import { assetPath, type Project, type ProjectKind } from "@/lib/portfolio"
 
 type WorkItem = { project: Project; example: boolean }
 type Filter = "all" | ProjectKind
 
+const chapters: { value: ProjectKind; label: string }[] = [
+  { value: "game", label: "Gameplay programming" },
+  { value: "audio", label: "Sound design" },
+]
+
 const filters: { value: Filter; label: string }[] = [
   { value: "all", label: "All work" },
-  { value: "game", label: "Game programming" },
-  { value: "audio", label: "Sound design" },
+  { value: "game", label: "Gameplay" },
+  { value: "audio", label: "Audio" },
 ]
 
 export function WorkShowcase({ work }: { work: WorkItem[] }) {
   const [filter, setFilter] = useState<Filter>("all")
+  const availableChapters = chapters
+    .map((chapter) => ({ ...chapter, items: work.filter(({ project }) => project.kind === chapter.value) }))
+    .filter(({ items }) => items.length > 0)
   const visible = work.filter(({ project }) => filter === "all" || project.kind === filter)
 
   return (
@@ -25,195 +33,134 @@ export function WorkShowcase({ work }: { work: WorkItem[] }) {
       <div className="shell section-space">
         <div className="work-heading">
           <h2 id="work-title">Selected work</h2>
-          <div className="filters" role="group" aria-label="Filter projects">
-            {filters.map(({ value, label }) => (
-              <Button
-                className="filter"
-                key={value}
-                variant="ghost"
-                type="button"
-                aria-pressed={value === filter}
-                onClick={() => setFilter(value)}
-              >
-                {label}
-              </Button>
-            ))}
-          </div>
+          {availableChapters.length > 1 && (
+            <div className="filters" role="group" aria-label="Filter projects">
+              {filters.map(({ value, label }) => (
+                <Button
+                  className="filter"
+                  key={value}
+                  variant="ghost"
+                  type="button"
+                  aria-pressed={value === filter}
+                  onClick={() => setFilter(value)}
+                >
+                  {label}
+                </Button>
+              ))}
+            </div>
+          )}
         </div>
         <p className="sr-only" aria-live="polite">{visible.length} {visible.length === 1 ? "project" : "projects"} shown</p>
-        <div className="work-grid" data-single={visible.length === 1}>
-          {work.map(({ project, example }) => (
-            <ProjectCard
-              key={`${project.kind}:${project.title}`}
-              project={project}
-              example={example}
-              hidden={filter !== "all" && project.kind !== filter}
-            />
-          ))}
+        <div className="work-chapters">
+          {availableChapters.map(({ value, label, items }) => {
+            const hidden = filter !== "all" && filter !== value
+            const headingId = `work-${value}-title`
+
+            return (
+              <section className="work-chapter" key={value} hidden={hidden} aria-labelledby={headingId}>
+                <h3 className="eyebrow chapter-title" id={headingId}>{label}</h3>
+                {items.map(({ project, example }) => (
+                  <WorkProject
+                    key={project.title}
+                    project={project}
+                    example={example}
+                    hidden={hidden}
+                    chapterLabel={label}
+                  />
+                ))}
+              </section>
+            )
+          })}
         </div>
       </div>
     </section>
   )
 }
 
-function ProjectCard({ project, example, hidden }: WorkItem & { hidden: boolean }) {
-  const root = useRef<HTMLDetailsElement>(null)
-  const Icon = project.kind === "game" ? Gamepad2 : AudioLines
-  const groups = (["sfx", "bgm"] as const)
-    .map((type) => ({ type, tracks: project.audioTracks?.[type]?.filter(({ src }) => src) ?? [] }))
-    .filter(({ tracks }) => tracks.length)
-
-  useEffect(() => {
-    if (hidden) root.current?.querySelectorAll("audio").forEach((audio) => audio.pause())
-  }, [hidden])
-
-  return (
-    <details
-      ref={root}
-      hidden={hidden}
-      className="work-card"
-      data-kind={project.kind}
-      open={example || undefined}
-      onToggle={(event) => {
-        const card = event.currentTarget
-        if (!card.open) card.querySelectorAll("audio").forEach((audio) => audio.pause())
-      }}
-    >
-      <summary>
-        <span className="project-icon"><Icon aria-hidden="true" /></span>
-        <span className="project-heading">
-          <span className="eyebrow">{project.category}</span>
-          <span className="project-title" role="heading" aria-level={3}>{project.title}</span>
-        </span>
-        {example && <span className="demo-label">Demo</span>}
-        <ChevronDown className="disclosure" aria-hidden="true" />
-      </summary>
-
-      <div className="project-body">
-        {project.gallery && project.gallery.length > 0 && (
-          <Gallery images={project.gallery} title={project.title} autoplay={project.kind === "game"} />
-        )}
-        <p>{project.summary}</p>
-        {(project.role || project.context) && (
-          <dl className="project-facts">
-            {project.role && <div><dt>{example ? "Example role" : "My role"}</dt><dd>{project.role}</dd></div>}
-            {project.context && <div><dt>Context</dt><dd>{project.context}</dd></div>}
-          </dl>
-        )}
-        {groups.length > 0 ? (
-          <div className="audio-groups">
-            {groups.map(({ type, tracks }) => (
-              <section className="audio-group" key={type} aria-label={type.toUpperCase()}>
-                <h4 className="eyebrow"><AudioLines aria-hidden="true" /> {type.toUpperCase()}</h4>
-                {tracks.map(({ title, src }) => (
-                  <div className="audio-track" key={src}>
-                    {title && <p>{title}</p>}
-                    <audio controls preload="none" src={assetPath(src)} aria-label={`${title || project.title} (${type.toUpperCase()})`} />
-                  </div>
-                ))}
-              </section>
-            ))}
-          </div>
-        ) : project.audio && (
-          <audio controls preload="none" src={assetPath(project.audio)} aria-label={`${project.title} audio`} />
-        )}
-        {project.tags && <ul className="tags">{project.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>}
-        {project.url && <a className="text-link" href={project.url} target="_blank" rel="noopener noreferrer">View project</a>}
-      </div>
-    </details>
+function WorkProject({ project, example, hidden, chapterLabel }: WorkItem & { hidden: boolean; chapterLabel: string }) {
+  const root = useRef<HTMLElement>(null)
+  const [expanded, setExpanded] = useState(false)
+  const detailsId = useId()
+  const mediaId = useId()
+  const tracks = ([
+    { type: "bgm", Icon: Music2 },
+    { type: "sfx", Icon: Volume2 },
+  ] as const).flatMap(({ type, Icon }) =>
+    (project.audioTracks?.[type] ?? [])
+      .filter(({ src }) => src)
+      .map((track) => ({ ...track, type, Icon })),
   )
-}
-
-function Gallery({ images, title, autoplay }: { images: GalleryImage[]; title: string; autoplay: boolean }) {
-  const host = useRef<HTMLDivElement>(null)
-  const swipe = useRef<{ x: number; y: number } | null>(null)
-  const [index, setIndex] = useState(0)
-  const [paused, setPaused] = useState(false)
-  const [automatic, setAutomatic] = useState(false)
-  const multiple = images.length > 1
-  const current = images[index]!
-
-  function move(step: number) {
-    setAutomatic(false)
-    setIndex((value) => (value + step + images.length) % images.length)
-  }
+  const gallery = project.gallery ?? []
+  const fallbackAudio = tracks.length === 0 ? project.audio : undefined
+  const hasAudio = tracks.length > 0 || Boolean(fallbackAudio)
+  const hasMedia = gallery.length > 0 || hasAudio
+  const previewGallery = gallery.length > 0 && (project.kind === "game" || !hasAudio)
+  const hasDistinctCategory = ![chapterLabel.toLowerCase(), "game programming", "audio design"]
+    .includes(project.category.toLowerCase())
 
   useEffect(() => {
-    const element = host.current
-    if (!autoplay || !multiple || paused || !element) return
-
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
-    let visible = false
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = Boolean(entry?.isIntersecting && entry.intersectionRatio >= 0.5)
-    }, { threshold: 0.5 })
-    observer.observe(element)
-
-    const timer = window.setInterval(() => {
-      if (!visible || document.hidden || reducedMotion.matches || element.matches(":hover, :focus-within")) return
-      setAutomatic(true)
-      setIndex((value) => (value + 1) % images.length)
-    }, 5000)
-
-    return () => {
-      observer.disconnect()
-      window.clearInterval(timer)
-    }
-  }, [autoplay, images.length, multiple, paused])
+    root.current?.querySelectorAll("audio").forEach((audio) => {
+      if (audio.closest("[hidden]")) audio.pause()
+    })
+  }, [hidden, expanded])
 
   return (
-    <div
-      className="gallery"
-      ref={host}
-      role="group"
-      aria-roledescription={multiple ? "carousel" : undefined}
-      aria-label={`${title} images`}
-      onKeyDown={(event) => {
-        if (!multiple || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return
-        event.preventDefault()
-        move(event.key === "ArrowLeft" ? -1 : 1)
-      }}
-    >
-      <figure>
-        <div
-          className="gallery-view"
-          onPointerDown={(event) => {
-            if (multiple && event.pointerType === "touch" && event.isPrimary) {
-              swipe.current = { x: event.clientX, y: event.clientY }
-            }
-          }}
-          onPointerCancel={() => { swipe.current = null }}
-          onPointerUp={(event) => {
-            const start = swipe.current
-            swipe.current = null
-            if (!start || !event.isPrimary) return
-            const x = event.clientX - start.x
-            const y = event.clientY - start.y
-            if (Math.abs(x) > 40 && Math.abs(x) > Math.abs(y)) move(x < 0 ? 1 : -1)
-          }}
-        >
-          <Image key={current.src} src={assetPath(current.src)} alt={current.alt ?? ""} fill draggable={false} sizes="(max-width: 850px) 100vw, 60vw" />
+    <article className="work-project" data-has-media={hasMedia} data-expanded={expanded} ref={root}>
+      <div className="project-copy">
+        {hasDistinctCategory && <p className="eyebrow">{project.category}</p>}
+        <div className="project-heading">
+          <h4 className="project-title">{project.title}</h4>
+          {example && <span className="demo-label">Demo</span>}
         </div>
-        {current.caption && <figcaption>{current.caption}</figcaption>}
-      </figure>
-      {multiple && (
-        <div className="gallery-toolbar">
-          <span aria-live={automatic ? "off" : "polite"} aria-atomic="true">Image {index + 1} / {images.length}</span>
-          <div className="gallery-actions">
-            {autoplay && (
-              <Button className="gallery-control autoplay-control" type="button" variant="outline" size="icon" aria-label={paused ? "Play slideshow" : "Pause slideshow"} onClick={() => setPaused(!paused)}>
-                {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
-              </Button>
-            )}
-            <Button className="gallery-control" type="button" variant="outline" size="icon" aria-label="Previous image" onClick={() => move(-1)}>
-              <ChevronLeft aria-hidden="true" />
-            </Button>
-            <Button className="gallery-control" type="button" variant="outline" size="icon" aria-label="Next image" onClick={() => move(1)}>
-              <ChevronRight aria-hidden="true" />
-            </Button>
-          </div>
+        <p className="project-summary">{project.summary}</p>
+        <Button
+          className="project-toggle"
+          variant="outline"
+          type="button"
+          aria-expanded={expanded}
+          aria-controls={hasMedia ? `${detailsId} ${mediaId}` : detailsId}
+          onClick={() => setExpanded((open) => !open)}
+        >
+          {expanded ? "Show less" : "View project details"} <ChevronDown aria-hidden="true" />
+        </Button>
+        <div className="project-details" id={detailsId} hidden={!expanded}>
+          {(project.role || project.context) && (
+            <dl className="project-facts">
+              {project.role && <div><dt>{example ? "Example role" : "My role"}</dt><dd>{project.role}</dd></div>}
+              {project.context && <div><dt>Context</dt><dd>{project.context}</dd></div>}
+            </dl>
+          )}
+          {!!project.tags?.length && <ul className="tags">{project.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>}
+          {project.url && <a className="text-link" href={project.url} target="_blank" rel="noopener noreferrer">View project</a>}
+        </div>
+      </div>
+
+      {hasMedia && (
+        <div className="project-media" id={mediaId}>
+          {gallery.length > 0 && (
+            <div hidden={!expanded && !previewGallery}>
+              <Gallery images={gallery} title={project.title} autoplay={project.kind === "game"} />
+            </div>
+          )}
+          {hasAudio && (
+            <div className="audio-groups" hidden={!expanded && previewGallery}>
+              {tracks.map(({ type, Icon, title, src }, index) => (
+                <div className="audio-track" key={`${type}:${src}`} hidden={!expanded && index > 0}>
+                  <div className="track-heading">
+                    <Icon aria-hidden="true" />
+                    <h5>{title || project.title}</h5>
+                    <span className="eyebrow">{type.toUpperCase()}</span>
+                  </div>
+                  <audio controls preload="none" src={assetPath(src)} aria-label={`${title || project.title} (${type.toUpperCase()})`} />
+                </div>
+              ))}
+              {fallbackAudio && (
+                <audio controls preload="none" src={assetPath(fallbackAudio)} aria-label={`${project.title} audio`} />
+              )}
+            </div>
+          )}
         </div>
       )}
-    </div>
+    </article>
   )
 }

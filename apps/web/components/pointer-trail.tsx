@@ -11,19 +11,23 @@ const maxPoints = 28
 
 export function PointerTrail() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const cursorRef = useRef<HTMLSpanElement>(null)
 
   useEffect(() => {
     const canvas = canvasRef.current
+    const cursor = cursorRef.current
     const context = canvas?.getContext("2d")
-    if (!canvas || !context) return
+    if (!canvas || !cursor || !context) return
 
     const pointer = window.matchMedia(animatedPointer)
+    const root = document.documentElement
     let points: Point[] = []
     let frame = 0
     let width = 0
     let height = 0
 
     function clear() {
+      delete root.dataset.customCursor
       window.cancelAnimationFrame(frame)
       frame = 0
       points = []
@@ -64,9 +68,18 @@ export function PointerTrail() {
     }
 
     function track(event: PointerEvent) {
-      if (!pointer.matches || event.pointerType !== "mouse") return
+      const target = event.target
+      if (!pointer.matches || event.pointerType !== "mouse" || !(target instanceof Element)
+        || target.closest("input, textarea, select, audio, video, [contenteditable]")) {
+        if (root.dataset.customCursor) clear()
+        return
+      }
 
       const point = { x: event.clientX, y: event.clientY, time: performance.now() }
+      cursor!.style.transform = `translate3d(${point.x}px, ${point.y}px, 0)`
+      root.dataset.customCursor = target.closest(".hero-image") ? "artwork"
+        : target.closest("a[href], button:not(:disabled), summary") ? "action" : "default"
+
       const previous = points.at(-1)
       if (previous && Math.hypot(point.x - previous.x, point.y - previous.y) < 3) return
 
@@ -80,6 +93,8 @@ export function PointerTrail() {
     window.addEventListener("pointermove", track, { passive: true })
     window.addEventListener("resize", resize)
     window.addEventListener("blur", clear)
+    root.addEventListener("pointerleave", clear)
+    window.addEventListener("pointercancel", clear)
 
     return () => {
       clear()
@@ -87,8 +102,15 @@ export function PointerTrail() {
       window.removeEventListener("pointermove", track)
       window.removeEventListener("resize", resize)
       window.removeEventListener("blur", clear)
+      root.removeEventListener("pointerleave", clear)
+      window.removeEventListener("pointercancel", clear)
     }
   }, [])
 
-  return <canvas className="pointer-trail" ref={canvasRef} aria-hidden="true" />
+  return (
+    <>
+      <canvas className="pointer-trail" ref={canvasRef} aria-hidden="true" />
+      <span className="portfolio-cursor" ref={cursorRef} aria-hidden="true" />
+    </>
+  )
 }

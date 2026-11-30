@@ -4,6 +4,7 @@ import { buttonVariants } from "@workspace/ui/components/button"
 import { BentoGrid } from "@workspace/ui/components/ui/bento-grid"
 
 import { ArtworkPointer } from "@/components/artwork-pointer"
+import { Gallery } from "@/components/gallery"
 import SplitText from "@/components/SplitText"
 import { WorkShowcase } from "@/components/work-showcase"
 import { assetPath, portfolio } from "@/lib/portfolio"
@@ -34,7 +35,7 @@ const socials = [
 
 const researchAndTalks = [
   ...publications.map((entry) => ({
-    ...entry, kind: "publication", Icon: FileText, details: [entry.venue, entry.year],
+    ...entry, kind: "publication", Icon: FileText, details: [entry.venue, entry.year], example: false, gallery: [],
   })),
   ...talks.map((entry) => ({
     ...entry, kind: "talk", Icon: Mic2, details: [entry.role, entry.event, entry.year],
@@ -114,16 +115,26 @@ export default function Page() {
             <div className="shell section-space research-layout">
               <h2 id="research-title">{researchTitle}</h2>
               <ul className="research-list">
-                {researchAndTalks.map(({ title, kind, Icon, details, description, url }) => {
+                {researchAndTalks.map(({ title, kind, Icon, details, description, url, example, gallery }) => {
                   const metadata = details.filter(Boolean).join(" · ")
 
                   return (
-                    <li key={`${kind}:${title}:${metadata}`} className="research-entry">
-                      <span className="research-icon"><Icon aria-hidden="true" /></span>
-                      <div>
-                        <h3>{url ? <a className="text-link" href={assetPath(url)}>{title}</a> : title}</h3>
-                        {metadata && <p className="research-meta">{metadata}</p>}
-                        {description && <p>{description}</p>}
+                    <li key={`${kind}:${title}:${metadata}`} className="research-entry" data-kind={kind}>
+                      {gallery && gallery.length > 0 && (
+                        <div className="research-gallery">
+                          <Gallery images={gallery} title={title} layout="poster" />
+                        </div>
+                      )}
+                      <div className="research-entry-details">
+                        <span className="research-icon"><Icon aria-hidden="true" /></span>
+                        <div>
+                          <div className="project-heading">
+                            <h3>{url ? <a className="text-link" href={assetPath(url)}>{title}</a> : title}</h3>
+                            {example && <span className="demo-label">Demo</span>}
+                          </div>
+                          {metadata && <p className="research-meta">{metadata}</p>}
+                          {description && <p>{description}</p>}
+                        </div>
                       </div>
                     </li>
                   )

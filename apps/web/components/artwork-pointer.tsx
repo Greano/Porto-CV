@@ -12,8 +12,6 @@ function followPointer(event: PointerEvent<HTMLDivElement>) {
   const x = event.clientX - rect.left
   const y = event.clientY - rect.top
 
-  artwork.style.setProperty("--pointer-x", `${x}px`)
-  artwork.style.setProperty("--pointer-y", `${y}px`)
   artwork.style.setProperty("--artwork-x", `${(0.5 - x / rect.width) * 14}px`)
   artwork.style.setProperty("--artwork-y", `${(0.5 - y / rect.height) * 14}px`)
   artwork.dataset.pointer = "active"
@@ -32,7 +30,6 @@ export function ArtworkPointer({ children }: { children: ReactNode }) {
       onPointerCancel={clearPointer}
     >
       {children}
-      <span className="artwork-cursor" aria-hidden="true" />
     </div>
   )
 }
