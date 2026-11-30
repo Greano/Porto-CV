@@ -70,8 +70,8 @@ export function Gallery({ images, title, autoplay = false, layout = "landscape" 
       role="group"
       aria-roledescription={multiple ? "carousel" : undefined}
       aria-label={`${title} images`}
-      aria-keyshortcuts={multiple && autoplay ? "ArrowLeft ArrowRight" : undefined}
-      tabIndex={multiple && autoplay ? 0 : undefined}
+      aria-keyshortcuts={multiple ? "ArrowLeft ArrowRight" : undefined}
+      tabIndex={multiple ? 0 : undefined}
       onKeyDown={(event) => {
         if (!multiple || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return
         event.preventDefault()
@@ -104,20 +104,17 @@ export function Gallery({ images, title, autoplay = false, layout = "landscape" 
         <div className="gallery-toolbar">
           <span aria-live={automatic ? "off" : "polite"} aria-atomic="true">Image {index + 1} / {images.length}</span>
           <div className="gallery-actions">
-            {autoplay ? (
+            {autoplay && (
               <Button className="gallery-control autoplay-control" type="button" variant="outline" size="icon" aria-label={paused ? "Play slideshow" : "Pause slideshow"} onClick={() => setPaused(!paused)}>
                 {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
               </Button>
-            ) : (
-              <>
-                <Button className="gallery-control" type="button" variant="outline" size="icon" aria-label="Previous image" onClick={() => move(-1)}>
-                  <ChevronLeft aria-hidden="true" />
-                </Button>
-                <Button className="gallery-control" type="button" variant="outline" size="icon" aria-label="Next image" onClick={() => move(1)}>
-                  <ChevronRight aria-hidden="true" />
-                </Button>
-              </>
             )}
+            <Button className="gallery-control" type="button" variant="outline" size="icon" aria-label="Previous image" onClick={() => move(-1)}>
+              <ChevronLeft aria-hidden="true" />
+            </Button>
+            <Button className="gallery-control" type="button" variant="outline" size="icon" aria-label="Next image" onClick={() => move(1)}>
+              <ChevronRight aria-hidden="true" />
+            </Button>
           </div>
         </div>
       )}

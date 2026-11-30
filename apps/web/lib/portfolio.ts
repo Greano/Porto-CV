@@ -1,7 +1,9 @@
+import type { Language } from "@/lib/translations"
+
 export type ProjectKind = "game" | "audio"
 
 export type GalleryImage = { src: string; alt?: string; caption?: string }
-export type AudioTrack = { title?: string; src: string }
+export type AudioTrack = { title?: string; src: string; waveform?: number[] }
 
 export type Project = {
   kind: ProjectKind
@@ -21,20 +23,29 @@ type ProfileEntry = { title: string; description?: string; url?: string }
 type Publication = ProfileEntry & { venue?: string; year?: number }
 type Talk = ProfileEntry & { event?: string; year?: number; role?: string; example?: boolean; gallery?: GalleryImage[] }
 
+type LocalizedText = Record<Language, string>
+export type Certification = { title: string; issuer: string; issuedOn: string; expiresOn?: string; certificate?: string }
+export type AcademicRole = {
+  title: LocalizedText
+  semester: "odd" | "even"
+  academicYear: string
+  certificate?: string
+}
+
 type Portfolio = {
   name: string
   email: string
   github: string
   itch: string
   heroBio: string
-  professionalCv: string
-  academicCv: string
   featuredImage: string
   featuredImageAlt: string
   featuredImageCaption: string
-  about: string
+  about: LocalizedText
   skills: string[]
   education: ProfileEntry[]
+  certifications: Certification[]
+  academicExperience: { institution: string; unit: LocalizedText; roles: AcademicRole[] }[]
   awards: ProfileEntry[]
   activities: ProfileEntry[]
   publications: Publication[]
@@ -49,12 +60,13 @@ export const portfolio: Portfolio = {
   "github": "https://github.com",
   "itch": "https://itch.io",
   "heroBio": "I’m an Applied Multimedia graduate focused on gameplay systems and interactive audio.",
-  "professionalCv": "",
-  "academicCv": "",
-  "featuredImage": "",
-  "featuredImageAlt": "",
-  "featuredImageCaption": "",
-  "about": "I’m an Applied Multimedia graduate interested in gameplay programming, sound design, and how audio responds to player actions.",
+  "featuredImage": "assets/cinematic-hero.webp",
+  "featuredImageAlt": "An explorer stands in a flooded concrete hall beneath a circular opening overlooking a waterfall canyon.",
+  "featuredImageCaption": "AI-generated environment concept · portfolio demo",
+  "about": {
+    "en": "I’m an Applied Multimedia graduate interested in gameplay programming, sound design, and how audio responds to player actions.",
+    "id": "Saya lulusan Multimedia Terapan yang tertarik pada pemrograman gameplay, desain suara, dan bagaimana audio merespons tindakan pemain."
+  },
   "projects": [
     {
       "kind": "game",
@@ -142,14 +154,14 @@ export const portfolio: Portfolio = {
       "context": "Illustrative project entry for the design preview.",
       "gallery": [
         {
-          "src": "assets/showcase-concept.jpg",
-          "alt": "A small figure approaches a circular opening across a flooded hall.",
-          "caption": "Environment concept. A wide view shows the player’s starting point and the landmark ahead."
-        },
-        {
           "src": "assets/traversal-concept.jpg",
           "alt": "An over-the-shoulder view of the explorer approaching a narrow concrete bridge.",
           "caption": "Traversal concept. A closer camera shows how the player might cross the narrow walkway."
+        },
+        {
+          "src": "assets/showcase-concept.jpg",
+          "alt": "A small figure approaches a circular opening across a flooded hall.",
+          "caption": "Environment concept. A wide view shows the player’s starting point and the landmark ahead."
         }
       ],
       "tags": [
@@ -172,7 +184,15 @@ export const portfolio: Portfolio = {
         "bgm": [
           {
             "title": "Flooded hall ambience",
-            "src": "assets/submerged-hall-demo.wav"
+            "src": "assets/submerged-hall-demo.wav",
+            "waveform": [
+              4, 10, 17, 23, 30, 37, 44, 50, 58, 60, 73, 73, 83, 91, 97, 94,
+              92, 94, 92, 92, 94, 91, 91, 90, 96, 90, 95, 90, 100, 97, 100, 95,
+              98, 97, 95, 89, 93, 91, 97, 88, 92, 90, 91, 86, 92, 91, 93, 97,
+              92, 96, 96, 95, 93, 97, 95, 98, 95, 99, 93, 98, 96, 100, 96, 95,
+              92, 91, 88, 95, 93, 92, 87, 83, 80, 75, 65, 65, 56, 53, 46, 45,
+              39, 35, 28, 24, 18, 14, 8, 4
+            ]
           }
         ]
       },
@@ -195,6 +215,41 @@ export const portfolio: Portfolio = {
   "education": [
     {
       "title": "Digital Creative Multimedia (D4)"
+    }
+  ],
+  "certifications": [
+    {
+      "title": "Unity Certified Associate: Programmer",
+      "issuer": "Unity Technologies",
+      "issuedOn": "2026-01-17",
+      "expiresOn": "2029-01-17"
+    }
+  ],
+  "academicExperience": [
+    {
+      "institution": "Telkom University",
+      "unit": {
+        "en": "School of Applied Science Laboratory",
+        "id": "Laboratorium Fakultas Ilmu Terapan"
+      },
+      "roles": [
+        {
+          "title": {
+            "en": "Operating Systems Lab Assistant Coordinator",
+            "id": "Koordinator Asisten Praktikum Sistem Operasi"
+          },
+          "semester": "even",
+          "academicYear": "2023/2024"
+        },
+        {
+          "title": {
+            "en": "Computer Systems Lab Assistant",
+            "id": "Asisten Praktikum Sistem Komputer"
+          },
+          "semester": "odd",
+          "academicYear": "2023/2024"
+        }
+      ]
     }
   ],
   "awards": [],
@@ -225,6 +280,8 @@ export const portfolio: Portfolio = {
     },
   ],
 }
+
+export const publishedProjects = portfolio.projects.filter(({ title }) => title.trim() && !title.trim().startsWith("["))
 
 export function assetPath(path: string) {
   if (!path || /^(?:[a-z][a-z\d+.-]*:|\/\/|#|\?)/i.test(path)) return path

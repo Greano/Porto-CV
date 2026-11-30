@@ -1,0 +1,89 @@
+/* Arctic Elegance Theme */
+[data-theme="arctic"] {
+  --background: #FCFBF8;
+  --foreground: #131416;
+  --card: #FFFFFF;
+  --muted: #FFFFFF;
+  --muted-foreground: #6C8EBF;
+  --primary: #234ec7;
+  --primary-foreground: #FFFFFF;
+  --accent: #A8D0FF;
+  --accent-foreground: #131416;
+  --border: #DDE8F5;
+  --input: #DDE8F5;
+  --ring: #234ec7;
+  --highlight: #E6F0FF;
+  --hover: #3a6cd9;
+}
+
+/* Deep Ocean Theme */
+[data-theme="ocean"] {
+  --background: #0b1223;
+  --foreground: #F8F9FA;
+  --card: #1E2430;
+  --muted: #1E2430;
+  --muted-foreground: #315CDC;
+  --primary: #15388e;
+  --primary-foreground: #FFD700;
+  --accent: #FFD700;
+  --accent-foreground: #F8F9FA;
+  --border: #2C4258;
+  --input: #2C4258;
+  --ring: #15388e;
+  --highlight: #FFD700;
+  --hover: #1971C2;
+}
+
+/* Steel Blue Theme */
+[data-theme="steel"] {
+  --background: #F5F7FA;
+  --foreground: #2D3748;
+  --card: #FFFFFF;
+  --muted: #FFFFFF;
+  --muted-foreground: #7F8C8D;
+  --primary: #3498DB;
+  --primary-foreground: #FFFFFF;
+  --accent: #4A6FA5;
+  --accent-foreground: #2D3748;
+  --border: #E2E8F0;
+  --input: #E2E8F0;
+  --ring: #3498DB;
+  --highlight: #D6EAF8;
+  --hover: #2980B9;
+}
+
+/* Soft Aqua Theme */
+[data-theme="aqua"] {
+  --background: #FEFCFB;
+  --foreground: #273746;
+  --card: #FFFFFF;
+  --muted: #FFFFFF;
+  --muted-foreground: #7FB3D5;
+  --primary: #7FB3D5;
+  --primary-foreground: #FFFFFF;
+  --accent: #85C1E9;
+  --accent-foreground: #273746;
+  --border: #D6EAF8;
+  --input: #D6EAF8;
+  --ring: #7FB3D5;
+  --highlight: #EBF5FB;
+  --hover: #256AAE;
+}
+
+/* Amber Glow Theme */
+[data-theme="amber"] {
+  --background: #1A1A2E;
+  --foreground: #F5F5F5;
+  --card: #2D2D44;
+  --muted: #2D2D44;
+  --muted-foreground: #E67E22;
+  --primary: #D68910;
+  --primary-foreground: #FFFAE5;
+  --accent: #FFD700;
+  --accent-foreground: #F5F5F5;
+  --border: #3A3A5C;
+  --input: #3A3A5C;
+  --ring: #D68910;
+  --highlight: #FFFAE5;
+  --hover: #C98A00;
+}

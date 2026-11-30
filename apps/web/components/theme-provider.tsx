@@ -1,71 +1,61 @@
 "use client"
 
 import * as React from "react"
-import { ThemeProvider as NextThemesProvider, useTheme } from "next-themes"
+import { ThemeId } from "@/styles/themes"
 
-function ThemeProvider({
+type ThemeProviderProps = {
+  children: React.ReactNode
+  defaultTheme?: ThemeId
+  storageKey?: string
+}
+
+type ThemeContextValue = {
+  theme: ThemeId
+  setTheme: (theme: ThemeId) => void
+  toggleTheme: () => void
+}
+
+type NextTheme = "arctic" | "ocean" | "steel" | "aqua" | "amber"
+
+const themeOrder: NextTheme[] = ["arctic", "ocean", "steel", "aqua", "amber"]
+
+const ThemeContext = React.createContext<ThemeContextValue | undefined>(undefined)
+
+export function ThemeProvider({
   children,
-  ...props
-}: React.ComponentProps<typeof NextThemesProvider>) {
-  return (
-    <NextThemesProvider
-      attribute="class"
-      defaultTheme="system"
-      enableSystem
-      disableTransitionOnChange
-      {...props}
-    >
-      <ThemeHotkey />
-      {children}
-    </NextThemesProvider>
-  )
-}
-
-function isTypingTarget(target: EventTarget | null) {
-  if (!(target instanceof HTMLElement)) {
-    return false
-  }
-
-  return (
-    target.isContentEditable ||
-    target.tagName === "INPUT" ||
-    target.tagName === "TEXTAREA" ||
-    target.tagName === "SELECT"
-  )
-}
-
-function ThemeHotkey() {
-  const { resolvedTheme, setTheme } = useTheme()
+  defaultTheme = "steel",
+  storageKey = "portfolio-theme",
+}: ThemeProviderProps) {
+  const [theme, setTheme] = React.useState<ThemeId>(() => {
+    if (typeof window === "undefined") return defaultTheme
+    const saved = localStorage.getItem(storageKey)
+    if (saved && themeOrder.includes(saved as NextTheme)) return saved as ThemeId
+    return defaultTheme
+  })
 
   React.useEffect(() => {
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.defaultPrevented || event.repeat) {
-        return
-      }
+    localStorage.setItem(storageKey, theme)
+  }, [theme, storageKey])
 
-      if (event.metaKey || event.ctrlKey || event.altKey) {
-        return
-      }
-
-      if (event.key.toLowerCase() !== "d") {
-        return
-      }
-
-      if (isTypingTarget(event.target)) {
-        return
-      }
-
-      setTheme(resolvedTheme === "dark" ? "light" : "dark")
+  const toggleTheme = React.useCallback(() => {
+    const currentIndex = themeOrder.indexOf(theme)
+    if (currentIndex < 0) {
+      setTheme(themeOrder[0]!)
+      return
     }
+    const nextTheme = themeOrder[(currentIndex + 1) % themeOrder.length]!
+    setTheme(nextTheme)
+  }, [theme])
 
-    window.addEventListener("keydown", onKeyDown)
+  const value = React.useMemo(() => ({ theme, setTheme, toggleTheme }), [theme, toggleTheme])
 
-    return () => {
-      window.removeEventListener("keydown", onKeyDown)
-    }
-  }, [resolvedTheme, setTheme])
-
-  return null
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
 }
 
-export { ThemeProvider }
+export const useTheme = () => {
+  const context = React.useContext(ThemeContext)
+  if (!context) {
+    throw new Error("useTheme must be used within a ThemeProvider")
+  }
+  return context
+}

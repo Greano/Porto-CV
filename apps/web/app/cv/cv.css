@@ -1,0 +1,22 @@
+.cv-page { max-width: 59rem; padding-block: clamp(1.25rem, 3vw, 2.5rem) 4rem; }
+.cv-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .75rem 1rem; margin-bottom: 1.25rem; }
+.cv-back, .cv-email { display: inline-flex; align-items: center; gap: .55rem; color: var(--primary); }
+.cv-back:hover, .cv-email:hover { text-decoration: underline; text-underline-offset: .2em; }
+.cv-back svg, .cv-email svg { width: 1rem; height: 1rem; }
+.cv-panel { border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
+.cv-header, .cv-body { padding: clamp(1.25rem, 5vw, 3.1rem); }
+.cv-header {
+  border-bottom: 1px solid var(--border);
+  border-radius: 12px 12px 0 0;
+  background: radial-gradient(ellipse at top right, #244762, transparent 70%), #112131;
+}
+.cv-header h1 { font-size: clamp(2.25rem, 6vw, 4.25rem); font-weight: 770; letter-spacing: -.06em; line-height: 1.02; }
+.cv-header p { margin-block: .55rem .9rem; color: var(--primary); font-weight: 630; font-size: clamp(1.03rem, 2.2vw, 1.35rem); }
+.cv-email { max-width: 100%; overflow-wrap: anywhere; }
+.cv-email svg { flex: none; }
+.cv-body { display: grid; gap: 1.75rem; }
+.cv-section h2 { padding-bottom: .5rem; margin-bottom: .8rem; border-bottom: 1px solid var(--border); font-size: clamp(1.3rem, 3vw, 1.85rem); letter-spacing: -.035em; }
+.cv-section p { max-width: 70ch; color: var(--muted-foreground); }
+.cv-entries { display: grid; gap: .85rem; }
+.cv-entries h3 { font-size: 1.1rem; font-weight: 680; line-height: 1.35; }
+.cv-entries .cv-meta { color: var(--primary); font-size: .87rem; }

@@ -1,11 +1,13 @@
 "use client"
 
 import { useEffect, useId, useRef, useState } from "react"
-import { ChevronDown, Music2, Volume2 } from "lucide-react"
+import { AudioLines, ChevronDown, Gamepad2, Music2, Volume2 } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 
 import { Gallery } from "@/components/gallery"
+import { FeaturedAudio } from "@/components/featured-audio"
 import { assetPath, type Project, type ProjectKind } from "@/lib/portfolio"
+import { useTranslations } from "@/lib/use-translations"
 
 type WorkItem = { project: Project; example: boolean }
 type Filter = "all" | ProjectKind
@@ -15,24 +17,31 @@ const chapters: { value: ProjectKind; label: string }[] = [
   { value: "audio", label: "Sound design" },
 ]
 
-const filters: { value: Filter; label: string }[] = [
-  { value: "all", label: "All work" },
-  { value: "game", label: "Gameplay" },
-  { value: "audio", label: "Audio" },
-]
+const filters = [
+  { value: "all", label: "allWork" },
+  { value: "game", label: "gameplay" },
+  { value: "audio", label: "audio" },
+] as const
 
 export function WorkShowcase({ work }: { work: WorkItem[] }) {
   const [filter, setFilter] = useState<Filter>("all")
+  const { t } = useTranslations()
+
   const availableChapters = chapters
-    .map((chapter) => ({ ...chapter, items: work.filter(({ project }) => project.kind === chapter.value) }))
+    .map((chapter) => ({
+      ...chapter,
+      items: work.filter(({ project }) => project.kind === chapter.value),
+    }))
     .filter(({ items }) => items.length > 0)
   const visible = work.filter(({ project }) => filter === "all" || project.kind === filter)
 
   return (
     <section className="work-section" id="projects" aria-labelledby="work-title">
       <div className="shell section-space">
-        <div className="work-heading">
-          <h2 id="work-title">Selected work</h2>
+        <div className="section-heading work-heading" data-reveal>
+          <h2 id="work-title">
+            {t("workTitle") || "Selected work"}
+          </h2>
           {availableChapters.length > 1 && (
             <div className="filters" role="group" aria-label="Filter projects">
               {filters.map(({ value, label }) => (
@@ -44,21 +53,31 @@ export function WorkShowcase({ work }: { work: WorkItem[] }) {
                   aria-pressed={value === filter}
                   onClick={() => setFilter(value)}
                 >
-                  {label}
+                  {t(label)}
                 </Button>
               ))}
             </div>
           )}
         </div>
-        <p className="sr-only" aria-live="polite">{visible.length} {visible.length === 1 ? "project" : "projects"} shown</p>
-        <div className="work-chapters">
+        <p className="sr-only" aria-live="polite">
+          {visible.length} {visible.length === 1 ? "project" : "projects"} shown
+        </p>
+        <div className="work-chapters" data-filter={filter}>
           {availableChapters.map(({ value, label, items }) => {
             const hidden = filter !== "all" && filter !== value
             const headingId = `work-${value}-title`
 
             return (
-              <section className="work-chapter" key={value} hidden={hidden} aria-labelledby={headingId}>
-                <h3 className="eyebrow chapter-title" id={headingId}>{label}</h3>
+              <section
+                className="work-chapter"
+                key={value}
+                hidden={hidden}
+                data-reveal
+                aria-labelledby={headingId}
+              >
+                <h3 className="eyebrow chapter-title" id={headingId}>
+                  {label}
+                </h3>
                 {items.map(({ project, example }) => (
                   <WorkProject
                     key={project.title}
@@ -77,24 +96,33 @@ export function WorkShowcase({ work }: { work: WorkItem[] }) {
   )
 }
 
-function WorkProject({ project, example, hidden, chapterLabel }: WorkItem & { hidden: boolean; chapterLabel: string }) {
+function WorkProject({
+  project,
+  example,
+  hidden,
+  chapterLabel,
+}: WorkItem & { hidden: boolean; chapterLabel: string }) {
   const root = useRef<HTMLElement>(null)
   const [expanded, setExpanded] = useState(false)
   const detailsId = useId()
   const mediaId = useId()
+  const { t } = useTranslations()
+
   const tracks = ([
     { type: "bgm", Icon: Music2 },
     { type: "sfx", Icon: Volume2 },
-  ] as const).flatMap(({ type, Icon }) =>
-    (project.audioTracks?.[type] ?? [])
-      .filter(({ src }) => src)
-      .map((track) => ({ ...track, type, Icon })),
-  )
+  ] as const)
+    .flatMap(({ type, Icon }) =>
+      (project.audioTracks?.[type] ?? [])
+        .filter(({ src }) => src)
+        .map((track) => ({ ...track, type, Icon })),
+    )
   const gallery = project.gallery ?? []
   const fallbackAudio = tracks.length === 0 ? project.audio : undefined
   const hasAudio = tracks.length > 0 || Boolean(fallbackAudio)
   const hasMedia = gallery.length > 0 || hasAudio
   const previewGallery = gallery.length > 0 && (project.kind === "game" || !hasAudio)
+  const ProjectIcon = project.kind === "game" ? Gamepad2 : AudioLines
   const hasDistinctCategory = ![chapterLabel.toLowerCase(), "game programming", "audio design"]
     .includes(project.category.toLowerCase())
 
@@ -105,62 +133,122 @@ function WorkProject({ project, example, hidden, chapterLabel }: WorkItem & { hi
   }, [hidden, expanded])
 
   return (
-    <article className="work-project" data-has-media={hasMedia} data-expanded={expanded} ref={root}>
-      <div className="project-copy">
-        {hasDistinctCategory && <p className="eyebrow">{project.category}</p>}
-        <div className="project-heading">
-          <h4 className="project-title">{project.title}</h4>
-          {example && <span className="demo-label">Demo</span>}
-        </div>
-        <p className="project-summary">{project.summary}</p>
-        <Button
-          className="project-toggle"
-          variant="outline"
-          type="button"
-          aria-expanded={expanded}
-          aria-controls={hasMedia ? `${detailsId} ${mediaId}` : detailsId}
-          onClick={() => setExpanded((open) => !open)}
-        >
-          {expanded ? "Show less" : "View project details"} <ChevronDown aria-hidden="true" />
-        </Button>
-        <div className="project-details" id={detailsId} hidden={!expanded}>
-          {(project.role || project.context) && (
-            <dl className="project-facts">
-              {project.role && <div><dt>{example ? "Example role" : "My role"}</dt><dd>{project.role}</dd></div>}
-              {project.context && <div><dt>Context</dt><dd>{project.context}</dd></div>}
-            </dl>
-          )}
-          {!!project.tags?.length && <ul className="tags">{project.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>}
-          {project.url && <a className="text-link" href={project.url} target="_blank" rel="noopener noreferrer">View project</a>}
-        </div>
-      </div>
-
+    <article
+      className="work-project"
+      data-expanded={expanded}
+      ref={root}
+    >
       {hasMedia && (
         <div className="project-media" id={mediaId}>
           {gallery.length > 0 && (
-            <div hidden={!expanded && !previewGallery}>
-              <Gallery images={gallery} title={project.title} autoplay={project.kind === "game"} />
+            <div
+              className={`project-gallery ${!expanded && previewGallery ? "preview-mode" : ""}`}
+            >
+              <Gallery
+                images={gallery}
+                title={project.title}
+                autoplay={project.kind === "game"}
+              />
             </div>
           )}
           {hasAudio && (
-            <div className="audio-groups" hidden={!expanded && previewGallery}>
-              {tracks.map(({ type, Icon, title, src }, index) => (
-                <div className="audio-track" key={`${type}:${src}`} hidden={!expanded && index > 0}>
-                  <div className="track-heading">
-                    <Icon aria-hidden="true" />
-                    <h5>{title || project.title}</h5>
-                    <span className="eyebrow">{type.toUpperCase()}</span>
+            <div className="audio-group">
+              {tracks.map((track, index) => index === 0 && !previewGallery ? (
+                <FeaturedAudio
+                  key={`${track.type}:${track.src}`}
+                  src={assetPath(track.src)}
+                  title={track.title || project.title}
+                  type={track.type.toUpperCase()}
+                  waveform={track.waveform}
+                />
+              ) : (
+                <div key={`${track.type}:${track.src}`} className="audio-item" hidden={!expanded && index > 0}>
+                  <div className="track-header">
+                    <track.Icon aria-hidden="true" />
+                    <p>{track.title || project.title}</p>
+                    <span className="track-type eyebrow">
+                      {track.type.toUpperCase()}
+                    </span>
                   </div>
-                  <audio controls preload="none" src={assetPath(src)} aria-label={`${title || project.title} (${type.toUpperCase()})`} />
+                  <audio
+                    controls
+                    preload="none"
+                    src={assetPath(track.src)}
+                    aria-label={`${track.title || project.title} (${track.type.toUpperCase()})`}
+                    className="audio-player"
+                  />
                 </div>
               ))}
-              {fallbackAudio && (
-                <audio controls preload="none" src={assetPath(fallbackAudio)} aria-label={`${project.title} audio`} />
-              )}
+              {fallbackAudio && (!previewGallery ? (
+                <FeaturedAudio key={fallbackAudio} src={assetPath(fallbackAudio)} title={project.title} />
+              ) : (
+                <div className="audio-item">
+                  <audio
+                    controls
+                    preload="none"
+                    src={assetPath(fallbackAudio)}
+                    aria-label={`${project.title} audio`}
+                    className="audio-player"
+                  />
+                </div>
+              ))}
             </div>
           )}
         </div>
       )}
+      <div className="project-copy">
+        {hasDistinctCategory && <p className="eyebrow">{project.category}</p>}
+        <div className="project-mast">
+          <div className="project-heading">
+            <ProjectIcon className="project-icon" aria-hidden="true" />
+            <h4 className="project-title">{project.title}</h4>
+            {example && <span className="demo-label">{t("demo")}</span>}
+          </div>
+          <Button
+            className="project-toggle"
+            variant="ghost"
+            type="button"
+            aria-expanded={expanded}
+            aria-controls={hasMedia ? `${detailsId} ${mediaId}` : detailsId}
+            onClick={() => setExpanded((open) => !open)}
+          >
+            {expanded ? t("showLess") : t("viewDetails")}{" "}
+            <ChevronDown aria-hidden="true" />
+          </Button>
+        </div>
+        <p className="project-summary">{project.summary}</p>
+        <div className="project-details" id={detailsId} hidden={!expanded}>
+          {(project.role || project.context) && (
+            <dl className="project-facts">
+              {project.role && (
+                <div>
+                  <dt>{example ? t("exampleRole") : t("myRole")}</dt>
+                  <dd>{project.role}</dd>
+                </div>
+              )}
+              {project.context && (
+                <div>
+                  <dt>{t("context")}</dt>
+                  <dd>{project.context}</dd>
+                </div>
+              )}
+            </dl>
+          )}
+          {!!project.tags?.length && (
+            <ul className="tags">{project.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>
+          )}
+          {project.url && (
+            <a
+              className="text-link"
+              href={project.url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {t("viewProject")}
+            </a>
+          )}
+        </div>
+      </div>
     </article>
   )
 }
