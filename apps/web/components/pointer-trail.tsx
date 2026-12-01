@@ -56,7 +56,7 @@ export function PointerTrail() {
         const from = points[i - 1]!
         const to = points[i]!
         const strength = Math.max(0, 1 - (now - from.time) / lifetime)
-        context!.strokeStyle = `rgba(49, 92, 220, ${strength * 0.48})`
+        context!.strokeStyle = `rgba(155, 183, 222, ${strength * 0.32})`
         context!.lineWidth = 0.6 + strength * 1.65
         context!.beginPath()
         context!.moveTo(from.x, from.y)

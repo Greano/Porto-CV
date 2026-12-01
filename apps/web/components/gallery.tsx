@@ -12,9 +12,10 @@ type GalleryProps = {
   title: string
   autoplay?: boolean
   layout?: "landscape" | "poster"
+  overlayControls?: boolean
 }
 
-export function Gallery({ images, title, autoplay = false, layout = "landscape" }: GalleryProps) {
+export function Gallery({ images, title, autoplay = false, layout = "landscape", overlayControls = false }: GalleryProps) {
   const host = useRef<HTMLDivElement>(null)
   const swipe = useRef<{ x: number; y: number } | null>(null)
   const [index, setIndex] = useState(0)
@@ -62,6 +63,25 @@ export function Gallery({ images, title, autoplay = false, layout = "landscape" 
     }
   }, [autoplay, images.length, multiple, paused])
 
+  const toolbar = multiple && (
+    <div className="gallery-toolbar">
+      <span aria-live={automatic ? "off" : "polite"} aria-atomic="true">Image {index + 1} / {images.length}</span>
+      <div className="gallery-actions">
+        {autoplay && (
+          <Button className="gallery-control autoplay-control" type="button" variant="outline" size="icon" aria-label={paused ? "Play slideshow" : "Pause slideshow"} onClick={() => setPaused(!paused)}>
+            {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
+          </Button>
+        )}
+        <Button className="gallery-control" type="button" variant="outline" size="icon" aria-label="Previous image" onClick={() => move(-1)}>
+          <ChevronLeft aria-hidden="true" />
+        </Button>
+        <Button className="gallery-control" type="button" variant="outline" size="icon" aria-label="Next image" onClick={() => move(1)}>
+          <ChevronRight aria-hidden="true" />
+        </Button>
+      </div>
+    </div>
+  )
+
   return (
     <div
       className="gallery"
@@ -97,27 +117,11 @@ export function Gallery({ images, title, autoplay = false, layout = "landscape" 
           }}
         >
           {image}
+          {overlayControls && toolbar}
         </div>
-        {current.caption && <figcaption>{current.caption}</figcaption>}
+        {current.caption && <figcaption><span className="gallery-caption">{current.caption}</span></figcaption>}
       </figure>
-      {multiple && (
-        <div className="gallery-toolbar">
-          <span aria-live={automatic ? "off" : "polite"} aria-atomic="true">Image {index + 1} / {images.length}</span>
-          <div className="gallery-actions">
-            {autoplay && (
-              <Button className="gallery-control autoplay-control" type="button" variant="outline" size="icon" aria-label={paused ? "Play slideshow" : "Pause slideshow"} onClick={() => setPaused(!paused)}>
-                {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
-              </Button>
-            )}
-            <Button className="gallery-control" type="button" variant="outline" size="icon" aria-label="Previous image" onClick={() => move(-1)}>
-              <ChevronLeft aria-hidden="true" />
-            </Button>
-            <Button className="gallery-control" type="button" variant="outline" size="icon" aria-label="Next image" onClick={() => move(1)}>
-              <ChevronRight aria-hidden="true" />
-            </Button>
-          </div>
-        </div>
-      )}
+      {!overlayControls && toolbar}
     </div>
   )
 }

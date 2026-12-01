@@ -25,6 +25,14 @@ type Talk = ProfileEntry & { event?: string; year?: number; role?: string; examp
 
 type LocalizedText = Record<Language, string>
 export type Certification = { title: string; issuer: string; issuedOn: string; expiresOn?: string; certificate?: string }
+export type WorkExperience = {
+  title: LocalizedText
+  organization: string
+  startMonth: string
+  endMonth?: string
+  description: LocalizedText
+  certificate?: string
+}
 export type AcademicRole = {
   title: LocalizedText
   semester: "odd" | "even"
@@ -39,12 +47,14 @@ type Portfolio = {
   itch: string
   heroBio: string
   featuredImage: string
+  featuredImageLayout?: "portrait"
   featuredImageAlt: string
   featuredImageCaption: string
   about: LocalizedText
   skills: string[]
   education: ProfileEntry[]
   certifications: Certification[]
+  workExperience: WorkExperience[]
   academicExperience: { institution: string; unit: LocalizedText; roles: AcademicRole[] }[]
   awards: ProfileEntry[]
   activities: ProfileEntry[]
@@ -60,9 +70,10 @@ export const portfolio: Portfolio = {
   "github": "https://github.com",
   "itch": "https://itch.io",
   "heroBio": "I’m an Applied Multimedia graduate focused on gameplay systems and interactive audio.",
-  "featuredImage": "assets/cinematic-hero.webp",
-  "featuredImageAlt": "An explorer stands in a flooded concrete hall beneath a circular opening overlooking a waterfall canyon.",
-  "featuredImageCaption": "AI-generated environment concept · portfolio demo",
+  "featuredImage": "assets/hero-portrait.webp",
+  "featuredImageLayout": "portrait",
+  "featuredImageAlt": "Portrait of Dipo Muhammad Pratomo",
+  "featuredImageCaption": "",
   "about": {
     "en": "I’m an Applied Multimedia graduate interested in gameplay programming, sound design, and how audio responds to player actions.",
     "id": "Saya lulusan Multimedia Terapan yang tertarik pada pemrograman gameplay, desain suara, dan bagaimana audio merespons tindakan pemain."
@@ -149,7 +160,7 @@ export const portfolio: Portfolio = {
       "kind": "game",
       "category": "Gameplay programming",
       "title": "Traversal prototype",
-      "summary": "An example case study for a third-person prototype where the player moves through a flooded concrete hall.",
+      "summary": "Third-person movement and camera framing through a flooded concrete hall.",
       "role": "Player movement, interaction prompts, and camera behavior.",
       "context": "Illustrative project entry for the design preview.",
       "gallery": [
@@ -173,7 +184,7 @@ export const portfolio: Portfolio = {
       "kind": "audio",
       "category": "Audio design",
       "title": "Submerged hall",
-      "summary": "Demo audio for a flooded concrete hall, with a metallic gate latch and a low ambient drone.",
+      "summary": "A music cue and a metallic gate latch sound presented as separate tracks.",
       "audioTracks": {
         "sfx": [
           {
@@ -192,6 +203,89 @@ export const portfolio: Portfolio = {
         "Ambient sound",
         "Interactive audio"
       ]
+    },
+    {
+      "kind": "game",
+      "category": "Gameplay programming",
+      "title": "Interaction prompts",
+      "summary": "Chooses which prompt to show when several objects are within reach.",
+      "role": "Interaction targeting and input prompts.",
+      "context": "Illustrative gameplay demo.",
+      "tags": ["Input", "Interaction systems"]
+    },
+    {
+      "kind": "game",
+      "category": "Gameplay programming",
+      "title": "Follow-camera test",
+      "summary": "Keeps the player in view on narrow paths and around obstacles.",
+      "role": "Camera framing and obstruction handling.",
+      "context": "Illustrative gameplay demo.",
+      "tags": ["Third-person camera", "Traversal"]
+    },
+    {
+      "kind": "game",
+      "category": "Gameplay programming",
+      "title": "Checkpoint flow",
+      "summary": "Restores the last reached checkpoint after a failed traversal attempt.",
+      "role": "Checkpoint activation and respawn state.",
+      "context": "Illustrative gameplay demo.",
+      "tags": ["Checkpoints", "Game state"]
+    },
+    {
+      "kind": "game",
+      "category": "Gameplay programming",
+      "title": "Puzzle state prototype",
+      "summary": "Two switches unlock a door when activated in the right order.",
+      "role": "Switch interactions, puzzle logic, and reset behavior.",
+      "context": "Illustrative gameplay demo.",
+      "tags": ["Puzzle systems", "State machine"]
+    },
+    {
+      "kind": "audio",
+      "category": "Audio design",
+      "title": "Main theme preview",
+      "summary": "Main menu music preview for Mission Mancala.",
+      "context": "Illustrative audio demo using an existing music sample.",
+      "audioTracks": {
+        "bgm": [{ "title": "Mission Mancala Main Theme", "src": "assets/Mission Mancala Main Theme Prototype V2.mp3" }]
+      },
+      "tags": ["Music", "Main menu"]
+    },
+    {
+      "kind": "audio",
+      "category": "Audio design",
+      "title": "Gate interaction SFX",
+      "summary": "Short metallic latch cue for opening a gate.",
+      "context": "Illustrative audio demo using an existing SFX sample.",
+      "audioTracks": {
+        "sfx": [{ "title": "Gate latch", "src": "assets/gate-latch-demo.wav" }]
+      },
+      "tags": ["SFX", "Interaction feedback"]
+    },
+    {
+      "kind": "audio",
+      "category": "Audio design",
+      "title": "Room tone study",
+      "summary": "Low room tone for a quiet concrete interior.",
+      "context": "Illustrative audio demo using an existing ambience sample.",
+      "audioTracks": {
+        "sfx": [{ "title": "Flooded hall ambience", "src": "assets/submerged-hall-demo.wav" }]
+      },
+      "tags": ["Ambience", "Environment audio"]
+    },
+    {
+      "kind": "audio",
+      "category": "Audio design",
+      "title": "Adaptive music study",
+      "summary": "Two music cues for comparing an opening menu with an encounter.",
+      "context": "Illustrative audio demo using two existing music samples.",
+      "audioTracks": {
+        "bgm": [
+          { "title": "Mission Mancala Main Theme", "src": "assets/Mission Mancala Main Theme Prototype V2.mp3" },
+          { "title": "Boss Sunda", "src": "assets/Boss Sunda.mp3" }
+        ]
+      },
+      "tags": ["Music states", "Interactive audio"]
     }
   ],
   "skills": [
@@ -206,7 +300,8 @@ export const portfolio: Portfolio = {
   ],
   "education": [
     {
-      "title": "Digital Creative Multimedia (D4)"
+      "title": "Digital Creative Multimedia (D4)",
+      "description": "Telkom University · 2022–2026"
     }
   ],
   "certifications": [
@@ -215,6 +310,28 @@ export const portfolio: Portfolio = {
       "issuer": "Unity Technologies",
       "issuedOn": "2026-01-17",
       "expiresOn": "2029-01-17"
+    }
+  ],
+  "workExperience": [
+    {
+      "title": { "en": "Game Programmer", "id": "Programmer Game" },
+      "organization": "Hoop Studio",
+      "startMonth": "2024-10",
+      "endMonth": "2026-10",
+      "description": {
+        "en": "Independent game development team.",
+        "id": "Tim pengembang game independen."
+      }
+    },
+    {
+      "title": { "en": "Mobile Developer Intern", "id": "Magang Mobile Developer" },
+      "organization": "CoE STAS-RG, Telkom University",
+      "startMonth": "2026-09",
+      "description": {
+        "en": "Worked as a mobile developer on the KIOSK project.",
+        "id": "Berkontribusi sebagai mobile developer pada proyek KIOSK."
+      },
+      "certificate": "assets/certificates/stas-rg-kiosk-internship.png"
     }
   ],
   "academicExperience": [

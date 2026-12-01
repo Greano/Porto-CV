@@ -20,11 +20,13 @@ export const translations = {
     // Filters
     allWork: "All work",
     gameplay: "Gameplay",
+    gameplayProgramming: "Gameplay programming",
+    soundDesign: "Sound design",
     audio: "Audio",
 
     // Projects
-    viewDetails: "View project details",
-    showLess: "Show less",
+    viewDetails: "View details",
+    showLess: "Hide details",
     myRole: "My role",
     exampleRole: "Example role",
     context: "Context",
@@ -43,7 +45,6 @@ export const translations = {
     muteAudio: "Mute audio",
     unmuteAudio: "Unmute audio",
     audioError: "This audio could not be loaded.",
-    openPoster: "Open full poster",
     backToTop: "Back to top",
 
     // CV
@@ -92,11 +93,13 @@ export const translations = {
     // Filters
     allWork: "Semua kerja",
     gameplay: "Gameplay",
+    gameplayProgramming: "Pemrograman gameplay",
+    soundDesign: "Desain suara",
     audio: "Audio",
 
     // Projects
-    viewDetails: "Lihat detail proyek",
-    showLess: "Tampilkan lebih sedikit",
+    viewDetails: "Lihat detail",
+    showLess: "Tutup detail",
     myRole: "Peran saya",
     exampleRole: "Peran contoh",
     context: "Konteks",
@@ -115,7 +118,6 @@ export const translations = {
     muteAudio: "Bisukan audio",
     unmuteAudio: "Aktifkan suara",
     audioError: "Audio ini gagal dimuat.",
-    openPoster: "Buka poster ukuran penuh",
     backToTop: "Kembali ke atas",
 
     // CV

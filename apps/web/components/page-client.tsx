@@ -10,14 +10,15 @@ import { ArtworkPointer } from "@/components/artwork-pointer"
 import { Gallery } from "@/components/gallery"
 import SplitText from "@/components/SplitText"
 import { LanguageToggle } from "@/components/language-toggle"
+import { SectionAmbience } from "@/components/section-ambience"
 import { WorkShowcase } from "@/components/work-showcase"
-import { cvDownload, formatAcademicPeriod, formatCertificationDates } from "@/lib/cv"
+import { cvDownload, formatAcademicPeriod, formatCertificationDates, formatWorkPeriod } from "@/lib/cv"
 import { useTranslations, useSectionTitles } from "@/lib/use-translations"
 import { assetPath, portfolio, selectedWork } from "@/lib/portfolio"
 
 const {
-  name, email, github, itch, featuredImage, featuredImageAlt,
-  featuredImageCaption, about, skills, education, certifications, academicExperience, awards, activities,
+  name, email, github, itch, featuredImage, featuredImageAlt, featuredImageLayout,
+  featuredImageCaption, about, skills, education, certifications, academicExperience, workExperience, awards, activities,
   publications, talks,
 } = portfolio
 
@@ -40,38 +41,52 @@ export default function PageClient({ waveforms }: { waveforms: Record<string, nu
   const { t, language } = useTranslations()
   const titles = useSectionTitles(publications.length, talks.length)
   const download = cvDownload(language)
+  const portrait = Boolean(featuredImage) && featuredImageLayout === "portrait"
+  const heroFigure = (
+    <figure className="hero-frame">
+      <ArtworkPointer>
+        <Image
+          src={assetPath(featuredImage || "assets/showcase-concept.jpg")}
+          alt={featuredImage ? featuredImageAlt : "An explorer faces a blue-lit circular opening in a concrete hall"}
+          fill
+          loading="eager"
+          fetchPriority="high"
+          sizes={portrait ? "(max-width: 700px) 90vw, 44vw" : "100vw"}
+        />
+      </ArtworkPointer>
+      {(!featuredImage || featuredImageCaption) && (
+        <figcaption className={portrait ? undefined : "shell"}>
+          {featuredImage ? featuredImageCaption : "Environment concept · portfolio demo"}
+        </figcaption>
+      )}
+    </figure>
+  )
 
   useEffect(() => {
     const content = main.current
     if (!content || !("IntersectionObserver" in window)) return
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
+    if (reducedMotion.matches) return
+
+    const elements = content.querySelectorAll<HTMLElement>("[data-reveal]")
+    const viewportInset = 64
     const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue
-        if (!reducedMotion.matches && !entry.target.matches(":focus-within")) {
-          entry.target.classList.add("reveal-in-view")
-        }
-        observer.unobserve(entry.target)
+      for (const { target, isIntersecting, boundingClientRect, rootBounds } of entries) {
+        const above = boundingClientRect.bottom <= (rootBounds?.top ?? viewportInset)
+        target.setAttribute("data-viewport", isIntersecting ? "in" : above ? "above" : "below")
       }
-    })
+    }, { rootMargin: `-${viewportInset}px 0px -${viewportInset}px` })
 
-    function clearReveal(event: AnimationEvent) {
-      if (event.animationName === "section-reveal" && event.target instanceof Element) {
-        event.target.classList.remove("reveal-in-view")
-      }
-    }
-
-    content.addEventListener("animationend", clearReveal)
-    content.addEventListener("animationcancel", clearReveal)
-    for (const element of content.querySelectorAll("[data-reveal]")) {
-      if (element.getBoundingClientRect().top >= window.innerHeight) observer.observe(element)
+    for (const element of elements) {
+      const { top, bottom } = element.getBoundingClientRect()
+      element.dataset.viewport = bottom <= viewportInset ? "above" : top >= window.innerHeight - viewportInset ? "below" : "in"
+      observer.observe(element)
     }
 
     return () => {
       observer.disconnect()
-      content.removeEventListener("animationend", clearReveal)
-      content.removeEventListener("animationcancel", clearReveal)
+      for (const element of elements) delete element.dataset.viewport
     }
   }, [])
 
@@ -95,24 +110,9 @@ export default function PageClient({ waveforms }: { waveforms: Record<string, nu
       </header>
 
       <main id="main" ref={main}>
-        <section className="hero" aria-label="Introduction">
-          <figure className="hero-frame">
-            <ArtworkPointer>
-              <Image
-                src={assetPath(featuredImage || "assets/showcase-concept.jpg")}
-                alt={featuredImage ? featuredImageAlt : "An explorer faces a blue-lit circular opening in a concrete hall"}
-                fill
-                loading="eager"
-                fetchPriority="high"
-                sizes="100vw"
-              />
-            </ArtworkPointer>
-            {(!featuredImage || featuredImageCaption) && (
-              <figcaption className="shell">
-                {featuredImage ? featuredImageCaption : "Environment concept · portfolio demo"}
-              </figcaption>
-            )}
-          </figure>
+        <section className={portrait ? "hero hero-portrait" : "hero"} aria-label="Introduction">
+          {portrait && <SectionAmbience />}
+          {!portrait && heroFigure}
           <div className="shell hero-layout">
             <div className="hero-copy">
               <SplitText
@@ -131,8 +131,14 @@ export default function PageClient({ waveforms }: { waveforms: Record<string, nu
                 <a className={buttonVariants({ className: "action-primary" })} href="#projects">
                   {t("exploreWorkBtn")} <ArrowRight aria-hidden="true" />
                 </a>
+                {portrait && (
+                  <Link className={buttonVariants({ variant: "outline", className: "action-outline" })} href="/cv">
+                    {t("viewCv")}
+                  </Link>
+                )}
               </div>
             </div>
+            {portrait && heroFigure}
           </div>
         </section>
 
@@ -155,21 +161,14 @@ export default function PageClient({ waveforms }: { waveforms: Record<string, nu
                         <div className="research-gallery">
                           {poster ? (
                             <figure>
-                              <a
-                                className="research-poster"
-                                href={assetPath(poster.src)}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label={`${t("openPoster")} · ${title}`}
-                              >
+                              <div className="research-poster">
                                 <Image
                                   src={assetPath(poster.src)}
                                   alt={poster.alt ?? ""}
                                   fill
                                   sizes="(max-width: 640px) 35vw, 256px"
                                 />
-                                <ArrowUpRight aria-hidden="true" />
-                              </a>
+                              </div>
                               {poster.caption && <figcaption className="research-gallery-caption">{poster.caption}</figcaption>}
                             </figure>
                           ) : (
@@ -252,13 +251,25 @@ export default function PageClient({ waveforms }: { waveforms: Record<string, nu
         {[
           { id: "achievements", title: titles.awardsTitle, entries: awards },
           { id: "experience", title: titles.experienceTitle, entries: activities },
-        ].map(({ id, title, entries }) => (entries.length > 0 || (id === "experience" && academicExperience.length > 0)) && (
+        ].map(({ id, title, entries }) => (entries.length > 0 || (id === "experience" && (workExperience.length > 0 || academicExperience.length > 0))) && (
           <section className="cinematic-section" key={id} id={id} aria-labelledby={`${id}-title`}>
             <div className="shell section-space">
               <div className="section-heading" data-reveal>
                 <h2 id={`${id}-title`}>{title}</h2>
               </div>
               <ul className="record-list">
+                {id === "experience" && workExperience.map((experience) => (
+                  <li key={`${experience.organization}:${experience.title.en}:${experience.startMonth}`} data-reveal>
+                    <h3>{experience.title[language]}</h3>
+                    <p>{experience.organization} · {formatWorkPeriod(experience, language)}</p>
+                    <p>{experience.description[language]}</p>
+                    {experience.certificate && (
+                      <a className="text-link" href={assetPath(experience.certificate)} target="_blank" rel="noopener noreferrer">
+                        {t("viewCertificate")}
+                      </a>
+                    )}
+                  </li>
+                ))}
                 {id === "experience" && academicExperience.map(({ institution, unit, roles }) => (
                   <li className="academic-record" key={institution} data-reveal>
                     <h3>{institution}</h3>

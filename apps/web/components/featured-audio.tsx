@@ -15,11 +15,12 @@ function readDuration(element: HTMLAudioElement) {
   return Number.isFinite(element.duration) ? element.duration : 0
 }
 
-export function FeaturedAudio({ src, title, type, waveform }: {
+export function FeaturedAudio({ src, title, type, waveform, active = true }: {
   src: string
   title: string
   type?: string
   waveform?: number[]
+  active?: boolean
 }) {
   const audio = useRef<HTMLAudioElement>(null)
   const [playing, setPlaying] = useState(false)
@@ -34,6 +35,10 @@ export function FeaturedAudio({ src, title, type, waveform }: {
     if (audio.current) setDuration(readDuration(audio.current))
   }, [src])
 
+  useEffect(() => {
+    if (!active) audio.current?.pause()
+  }, [active])
+
   function togglePlayback() {
     const element = audio.current
     if (!element) return
@@ -46,12 +51,19 @@ export function FeaturedAudio({ src, title, type, waveform }: {
     })
   }
 
+  function seekTo(nextTime: number) {
+    const element = audio.current
+    if (!element || !readDuration(element)) return
+    element.currentTime = nextTime
+    setTime(element.currentTime)
+  }
+
   return (
     <div className="audio-item featured-audio">
       <audio
         ref={audio}
         src={src}
-        preload="metadata"
+        preload={active ? "metadata" : "none"}
         onDurationChange={({ currentTarget }) => setDuration(readDuration(currentTarget))}
         onTimeUpdate={({ currentTarget }) => setTime(currentTarget.currentTime)}
         onPlay={() => setPlaying(true)}
@@ -60,7 +72,17 @@ export function FeaturedAudio({ src, title, type, waveform }: {
         onVolumeChange={({ currentTarget }) => setMuted(currentTarget.muted)}
         onError={() => { setError(true); setPlaying(false) }}
       />
-      <AudioWaveform waveform={waveform} progress={progress} />
+      <AudioWaveform
+        waveform={waveform}
+        progress={progress}
+        seek={{
+          duration: error ? 0 : duration,
+          time,
+          label: `${t("audioPosition")} · ${title}`,
+          valueText: `${formatTime(time)} / ${formatTime(duration)}`,
+          onSeek: seekTo,
+        }}
+      />
       <div className="featured-audio-console">
         <button
           className="audio-play"
@@ -77,26 +99,7 @@ export function FeaturedAudio({ src, title, type, waveform }: {
             {type && <span className="eyebrow track-type">{type}</span>}
           </div>
           {error ? <p role="status">{t("audioError")}</p> : (
-            <div className="audio-progress">
-              <input
-                type="range"
-                min={0}
-                max={duration || 1}
-                step="0.01"
-                value={Math.min(time, duration)}
-                disabled={!duration}
-                aria-label={`${t("audioPosition")} · ${title}`}
-                aria-valuetext={`${formatTime(time)} / ${formatTime(duration)}`}
-                onChange={({ currentTarget }) => {
-                  const element = audio.current
-                  if (element) {
-                    element.currentTime = currentTarget.valueAsNumber
-                    setTime(element.currentTime)
-                  }
-                }}
-              />
-              <span>{formatTime(time)}{duration > 0 && ` / ${formatTime(duration)}`}</span>
-            </div>
+            <p className="audio-time">{formatTime(time)}{duration > 0 && ` / ${formatTime(duration)}`}</p>
           )}
         </div>
         <button

@@ -51,6 +51,11 @@ export function CvClient() {
                     <h3>{entry.url ? <a className="text-link" href={assetPath(entry.url)}>{entry.title}</a> : entry.title}</h3>
                     {entry.meta && <p className="cv-meta">{entry.meta}</p>}
                     {entry.description && <p>{entry.description}</p>}
+                    {entry.certificate && (
+                      <a className="text-link" href={assetPath(entry.certificate)} target="_blank" rel="noopener noreferrer">
+                        {t("viewCertificate")}
+                      </a>
+                    )}
                   </li>
                 ))}
               </ul>
